@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 5 Pro English Arena - مدرسة العماد</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for procedural sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Cairo', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 55%, #020617 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-display { font-family: 'Space Grotesk', 'Cairo', sans-serif; }
+        .arabic-text { font-family: 'Cairo', sans-serif; }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .neon-card {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+        .neon-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.45);
+            border-color: rgba(129, 140, 248, 0.9);
+        }
+        .btn-pro { transition: all 0.15s ease; }
+        .btn-pro:active:not(:disabled) { transform: scale(0.96); }
+        @keyframes laserShot {
+            0% { transform: scaleY(0); opacity: 1; }
+            50% { transform: scaleY(1); opacity: 1; }
+            100% { transform: scaleY(1); opacity: 0; }
+        }
+        .laser-beam {
+            position: absolute;
+            width: 6px;
+            height: 120px;
+            background: linear-gradient(to top, #38bdf8, #a855f7, #ffffff);
+            box-shadow: 0 0 18px #38bdf8, 0 0 30px #a855f7;
+            transform-origin: bottom center;
+            border-radius: 9999px;
+            pointer-events: none;
+            animation: laserShot 0.35s ease-out forwards;
+        }
+        @keyframes shakeHard {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+        .animate-shake-hard { animation: shakeHard 0.4s ease; }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float { animation: floatSlow 3s ease-in-out infinite; }
+        @keyframes bombPulse {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(239,68,68,0.6)); }
+            50% { transform: scale(1.12); filter: drop-shadow(0 0 22px rgba(239,68,68,0.95)); }
+        }
+        .bomb-active { animation: bombPulse 0.8s ease-in-out infinite; }
+    </style>
+</head>
+<body class="selection:bg-indigo-500 selection:text-white">
+
+    <div class="max-w-4xl mx-auto px-4 py-5 sm:py-8">
+
+        <!-- Top Navbar -->
+        <header class="glass-panel rounded-3xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xl">
+            <div class="flex items-center gap-3.5 text-center sm:text-left">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-2xl sm:text-3xl shadow-lg shadow-indigo-500/30 shrink-0">
+                    🚀
+                </div>
+                <div>
+                    <div class="flex items-center justify-center sm:justify-start gap-2">
+                        <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">Grade 5 Pro Arena</h1>
+                        <span class="px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">PRO</span>
+                    </div>
+                    <p class="arabic-text text-xs sm:text-sm text-indigo-300 font-bold mt-0.5">مدرسة العماد • المدرس عمار الرنتيسي</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="sound-btn" onclick="toggleSound()" class="btn-pro px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-slate-200 cursor-pointer">
+                    🔊 Sound: ON
+                </button>
+                <button id="home-btn" onclick="goHome()" class="hidden btn-pro px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs sm:text-sm font-bold text-white cursor-pointer shadow-lg shadow-indigo-600/30">
+                    🏠 Hub
+                </button>
+            </div>
+        </header>
+
+        <!-- ==================== MAIN HUB ==================== -->
+        <main id="hub-screen" class="space-y-6">
+            <div class="text-center py-2">
+                <span class="arabic-text inline-block px-4 py-1.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-200 text-xs sm:text-sm font-bold mb-3">
+                    تحديات تفاعلية سريعة لأبطال الصف الخامس
+                </span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-2">Choose Your Mission</h2>
+                <p class="text-slate-400 text-sm sm:text-base max-w-lg mx-auto">
+                    Choose a game and test your English skills!
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Game 1: Space Battle -->
+                <button onclick="startSpaceBattle()" class="neon-card glass-panel text-left rounded-3xl p-6 sm:p-8 cursor-pointer relative overflow-hidden group">
+                    <div class="absolute -right-8 -top-8 w-32 h-32 bg-sky-500/20 rounded-full blur-2xl group-hover:bg-sky-500/35 transition"></div>
+                    <div class="text-5xl mb-4 animate-float inline-block">🛸</div>
+                    <h3 class="font-display text-2xl font-bold text-white mb-2">Space Quiz Battle</h3>
+                    <p class="arabic-text text-slate-300 text-sm font-semibold mb-5 leading-relaxed">
+                        معركة الفضاء: أطلق الليزر على الإجابة الصحيحة واجمع نقاط الكومبو!
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">⚡ 18 Questions</span>
+                        <span class="px-3 py-1 rounded-lg bg-pink-500/20 text-pink-300 text-xs font-bold">🔥 Combo x3</span>
+                    </div>
+                </button>
+
+                <!-- Game 2: Word Bomb -->
+                <button onclick="startWordBomb()" class="neon-card glass-panel text-left rounded-3xl p-6 sm:p-8 cursor-pointer relative overflow-hidden group">
+                    <div class="absolute -right-8 -top-8 w-32 h-32 bg-rose-500/20 rounded-full blur-2xl group-hover:bg-rose-500/35 transition"></div>
+                    <div class="text-5xl mb-4 animate-float inline-block" style="animation-delay: 0.4s;">💣</div>
+                    <h3 class="font-display text-2xl font-bold text-white mb-2">Word Bomb</h3>
+                    <p class="arabic-text text-slate-300 text-sm font-semibold mb-5 leading-relaxed">
+                        إبطال القنبلة: اختر الكلمة الصحيحة لإبطال القنبلة قبل الانفجار!
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">💣 Defuse 11 Bombs</span>
+                        <span class="px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold">⏱ 12s Fuse</span>
+                    </div>
+                </button>
+            </div>
+        </main>
+
+        <!-- ==================== GAME 1: SPACE QUIZ BATTLE ==================== -->
+        <section id="space-screen" class="hidden">
+            <div id="space-arena" class="glass-panel rounded-3xl p-5 sm:p-7 relative overflow-hidden shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-2">
+                        <span id="space-lives" class="text-lg tracking-widest">❤️❤️❤️</span>
+                        <span id="space-combo" class="hidden px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 font-extrabold text-xs">
+                            🔥 COMBO x2
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm font-bold text-sky-400">
+                            ⏱ <span id="space-timer">15</span>s
+                        </div>
+                        <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm font-bold text-amber-400">
+                            ⭐ <span id="space-score">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mb-6">
+                    <div id="space-timer-bar" class="h-full bg-gradient-to-r from-sky-400 to-indigo-500 transition-all duration-1000 linear" style="width: 100%;"></div>
+                </div>
+
+                <div class="bg-slate-900/75 border border-indigo-500/40 rounded-2xl p-6 text-center mb-6 relative">
+                    <span id="space-q-num" class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Mission 1 / 18</span>
+                    <h3 id="space-question" class="text-xl sm:text-3xl font-bold text-white mt-2 leading-relaxed"></h3>
+                </div>
+
+                <div id="space-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 relative z-10 mb-6"></div>
+
+                <div class="flex justify-center pt-2 relative">
+                    <div id="player-ship" class="text-5xl select-none transition-transform duration-200">🚀</div>
+                </div>
+
+                <div id="space-feedback" class="hidden mt-4 p-3 rounded-xl text-center font-bold text-sm sm:text-base"></div>
+            </div>
+        </section>
+
+        <!-- ==================== GAME 2: WORD BOMB (FILL IN THE BLANKS) ==================== -->
+        <section id="bomb-screen" class="hidden">
+            <div id="bomb-arena" class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-rose-500/30">
+                <!-- HUD -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-2">
+                        <span id="bomb-lives" class="text-lg tracking-widest">❤️❤️❤️</span>
+                        <span class="px-3 py-1 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-400/30 text-xs font-bold">
+                            💣 Bomb <span id="bomb-num">1</span> / 11
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-rose-500/40 text-sm font-bold text-rose-400">
+                            ⏱ <span id="bomb-timer">12</span>s
+                        </div>
+                        <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-700 text-sm font-bold text-amber-400">
+                            ⭐ <span id="bomb-score">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fuse Bar -->
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-6">
+                    <div id="bomb-fuse-bar" class="h-full bg-gradient-to-r from-rose-500 via-orange-400 to-amber-300 transition-all duration-1000 linear" style="width: 100%;"></div>
+                </div>
+
+                <!-- Bomb Visual + Sentence -->
+                <div class="bg-slate-900/80 border border-rose-500/30 rounded-3xl p-6 text-center mb-6">
+                    <div id="bomb-emoji" class="text-6xl mb-3 inline-block bomb-active select-none">💣</div>
+                    <p class="text-xs font-bold text-amber-400 uppercase tracking-widest mb-2">Defuse the bomb! Choose the missing word:</p>
+                    <h3 id="bomb-sentence" class="text-xl sm:text-3xl font-bold text-white leading-relaxed"></h3>
+                </div>
+
+                <!-- Word Bank Options -->
+                <div id="bomb-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4"></div>
+
+                <!-- Feedback -->
+                <div id="bomb-feedback" class="hidden mt-4 p-3.5 rounded-xl text-center font-bold text-sm sm:text-base"></div>
+            </div>
+        </section>
+
+        <!-- ==================== RESULT SCREEN ==================== -->
+        <section id="result-screen" class="hidden glass-panel rounded-3xl p-8 sm:p-10 text-center shadow-2xl border border-indigo-400/40">
+            <div id="result-icon" class="text-7xl mb-4 animate-float">🏆</div>
+            <h2 id="result-title" class="font-display text-3xl sm:text-4xl font-bold text-white mb-2">Mission Complete!</h2>
+            <p id="result-sub" class="arabic-text text-indigo-300 font-bold text-base sm:text-lg mb-6"></p>
+
+            <div class="inline-flex flex-col items-center justify-center px-10 py-5 rounded-3xl bg-slate-900/80 border border-indigo-500/40 mb-8">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Total Score</span>
+                <span id="result-score" class="font-display text-5xl font-bold text-amber-400">0</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-3">
+                <button id="replay-btn" class="btn-pro px-8 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold text-base cursor-pointer shadow-lg shadow-indigo-500/30">
+                    🔄 Play Again
+                </button>
+                <button onclick="goHome()" class="btn-pro px-8 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-bold text-base cursor-pointer">
+                    🎮 Back to Hub
+                </button>
+            </div>
+        </section>
+
+        <footer class="arabic-text text-center mt-8 text-xs sm:text-sm text-slate-500 font-bold">
+            مدرسة العماد • المدرس عمار الرنتيسي
+        </footer>
+    </div>
+
+    <script>
+        // ============================================================
+        // SOUND ENGINE (Tone.js)
+        // ============================================================
+        let soundEnabled = true;
+        let synth = null;
+
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                synth = new Tone.PolySynth(Tone.Synth).toDestination();
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') Tone.context.resume();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(['C5', 'E5', 'G5'], '8n');
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(['F2', 'E2'], '8n');
+                } else if (type === 'tick') {
+                    synth.triggerAttackRelease('C6', '64n');
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease('A5', '32n');
+                } else if (type === 'win') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease('C5', '8n', now);
+                    synth.triggerAttackRelease('E5', '8n', now + 0.12);
+                    synth.triggerAttackRelease('G5', '8n', now + 0.24);
+                    synth.triggerAttackRelease('C6', '4n', now + 0.36);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊 Sound: ON' : '🔇 Sound: OFF';
+        }
+
+        // ============================================================
+        // GRADE 5 WORKSHEET DATA (29 Questions Total)
+        // ============================================================
+        // Space Quiz Battle: 18 Multiple Choice Questions (Images 1, 2, 3, 4)
+        const SPACE_QUESTIONS = [
+            // Image 1
+            { q: "She is good _____ playing the oud.", options: ["in", "at"], answer: "at" },
+            { q: "Turn _____ the computer and log on.", options: ["on", "off"], answer: "on" },
+            { q: "Graham Bell is the inventor _____ the telephone.", options: ["of", "by"], answer: "of" },
+            { q: "Eating too many sweets is bad _____ you.", options: ["for", "on"], answer: "for" },
+            { q: "He is interested _____ cooking.", options: ["about", "in"], answer: "in" },
+            // Image 2
+            { q: "Lana can _____ a bike.", options: ["ride", "rides", "riding"], answer: "ride" },
+            { q: "_____ get enough sleep?", options: ["Why don't you", "should", "shouldn't"], answer: "Why don't you" },
+            { q: "They are going to go to the theatre _____.", options: ["yesterday", "always", "next week"], answer: "next week" },
+            { q: "_____ turn on the computer. It's time to go to bed.", options: ["Don't", "Doesn't", "Didn't"], answer: "Don't" },
+            { q: "He didn't _____ to Tartous last holiday.", options: ["travel", "travelled", "travelling"], answer: "travel" },
+            // Image 3
+            { q: "_____ the computer on.", options: ["Turn", "Print"], answer: "Turn" },
+            { q: "Don't _____ games for a long time.", options: ["play", "email"], answer: "play" },
+            { q: "_____ the files you need.", options: ["Listen", "Download"], answer: "Download" },
+            { q: "_____ to the Internet.", options: ["Connect", "Click"], answer: "Connect" },
+            { q: "_____ the email.", options: ["Send", "Surf"], answer: "Send" },
+            // Image 4
+            { q: "I am going to sing in the concert _____.", options: ["yesterday", "next week"], answer: "next week" },
+            { q: "We are going to go to the theatre _____.", options: ["tomorrow", "last week"], answer: "tomorrow" },
+            { q: "She is going to listen to music _____.", options: ["always", "in the evening"], answer: "in the evening" }
+        ];
+
+        // Word Bomb: 11 Fill-in-the-Blank Questions (Images 5, 6, 7)
+        const BOMB_QUESTIONS = [
+            // Image 5 (concert, famous, musician, favourite)
+            { q: "She listened to her _____ music.", options: ["concert", "famous", "musician", "favourite"], answer: "favourite" },
+            { q: "He is a _____ singer.", options: ["concert", "famous", "musician", "favourite"], answer: "famous" },
+            { q: "The _____ played the guitar in the street.", options: ["concert", "famous", "musician", "favourite"], answer: "musician" },
+            { q: "They are going to a _____ tonight.", options: ["concert", "famous", "musician", "favourite"], answer: "concert" },
+            // Image 6 (adventure, books, grade)
+            { q: "Tala is in _____ five.", options: ["adventure", "books", "grade"], answer: "grade" },
+            { q: "She enjoys reading _____ stories.", options: ["adventure", "books", "grade"], answer: "adventure" },
+            { q: "Reading _____ is very interesting.", options: ["adventure", "books", "grade"], answer: "books" },
+            // Image 7 (should, shouldn't, why don't you)
+            { q: "Everyone _____ drink lots of water every day.", options: ["should", "shouldn't", "why don't you"], answer: "should" },
+            { q: "_____ get some fresh air?", options: ["should", "shouldn't", "why don't you"], answer: "why don't you" },
+            { q: "You _____ be active during the day.", options: ["should", "shouldn't", "why don't you"], answer: "should" },
+            { q: "You _____ eat many sweets.", options: ["should", "shouldn't", "why don't you"], answer: "shouldn't" }
+        ];
+
+        // ============================================================
+        // NAVIGATION & SHARED STATE
+        // ============================================================
+        let timerInterval = null;
+        let activeGame = '';
+
+        function hideAll() {
+            ['hub-screen', 'space-screen', 'bomb-screen', 'result-screen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+
+        function goHome() {
+            clearInterval(timerInterval);
+            hideAll();
+            document.getElementById('hub-screen').classList.remove('hidden');
+            document.getElementById('home-btn').classList.add('hidden');
+            playSound('click');
+        }
+
+        // ============================================================
+        // GAME 1: SPACE QUIZ BATTLE
+        // ============================================================
+        let spaceIdx = 0;
+        let spaceScore = 0;
+        let spaceLives = 3;
+        let combo = 0;
+        let timeLeft = 15;
+        let spaceLocked = false;
+
+        function startSpaceBattle() {
+            activeGame = 'space';
+            spaceIdx = 0;
+            spaceScore = 0;
+            spaceLives = 3;
+            combo = 0;
+            hideAll();
+            document.getElementById('space-screen').classList.remove('hidden');
+            document.getElementById('home-btn').classList.remove('hidden');
+            updateSpaceHUD();
+            renderSpaceQuestion();
+        }
+
+        function updateSpaceHUD() {
+            document.getElementById('space-score').textContent = spaceScore;
+            document.getElementById('space-lives').textContent = '❤️'.repeat(Math.max(0, spaceLives)) + '🖤'.repeat(Math.max(0, 3 - spaceLives));
+            const comboEl = document.getElementById('space-combo');
+            if (combo >= 2) {
+                comboEl.classList.remove('hidden');
+                comboEl.textContent = `🔥 COMBO x${combo}`;
+            } else {
+                comboEl.classList.add('hidden');
+            }
+        }
+
+        function renderSpaceQuestion() {
+            clearInterval(timerInterval);
+            spaceLocked = false;
+            timeLeft = 15;
+            document.getElementById('space-timer').textContent = timeLeft;
+            document.getElementById('space-timer-bar').style.width = '100%';
+            document.getElementById('space-feedback').classList.add('hidden');
+
+            const item = SPACE_QUESTIONS[spaceIdx];
+            document.getElementById('space-q-num').textContent = `Mission ${spaceIdx + 1} / ${SPACE_QUESTIONS.length}`;
+            document.getElementById('space-question').textContent = item.q;
+
+            const shuffled = [...item.options].sort(() => Math.random() - 0.5);
+            const optsDiv = document.getElementById('space-options');
+            optsDiv.innerHTML = shuffled.map(opt => `
+                <button onclick="answerSpace('${opt.replace(/'/g, "\\'")}', '${item.answer.replace(/'/g, "\\'")}', this)"
+                    class="btn-pro py-4 px-5 rounded-2xl bg-slate-800/90 hover:bg-indigo-600/80 border border-indigo-400/40 text-lg sm:text-xl font-bold text-white shadow-lg cursor-pointer">
+                    ${opt}
+                </button>
+            `).join('');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                document.getElementById('space-timer').textContent = timeLeft;
+                document.getElementById('space-timer-bar').style.width = `${(timeLeft / 15) * 100}%`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleSpaceWrong(item.answer, null, true);
+                }
+            }, 1000);
+        }
+
+        function fireLaser(targetBtn) {
+            const arena = document.getElementById('space-arena');
+            const ship = document.getElementById('player-ship');
+            const aRect = arena.getBoundingClientRect();
+            const sRect = ship.getBoundingClientRect();
+            const tRect = targetBtn.getBoundingClientRect();
+
+            const beam = document.createElement('div');
+            beam.className = 'laser-beam';
+            beam.style.left = `${(sRect.left - aRect.left) + sRect.width / 2 - 3}px`;
+            beam.style.bottom = `${aRect.bottom - sRect.top}px`;
+            const angle = Math.atan2(
+                (tRect.left + tRect.width / 2) - (sRect.left + sRect.width / 2),
+                (sRect.top) - (tRect.top + tRect.height / 2)
+            ) * (180 / Math.PI);
+            beam.style.transform = `rotate(${angle}deg)`;
+            arena.appendChild(beam);
+            setTimeout(() => beam.remove(), 350);
+        }
+
+        function answerSpace(selected, correct, btn) {
+            if (spaceLocked) return;
+            spaceLocked = true;
+            clearInterval(timerInterval);
+            fireLaser(btn);
+
+            if (selected === correct) {
+                combo++;
+                const points = 100 + (combo > 1 ? combo * 25 : 0) + (timeLeft * 5);
+                spaceScore += points;
+                btn.classList.remove('bg-slate-800/90', 'border-indigo-400/40');
+                btn.classList.add('bg-emerald-500', 'border-emerald-300', 'text-slate-950');
+                const fb = document.getElementById('space-feedback');
+                fb.classList.remove('hidden');
+                fb.className = 'mt-4 p-3 rounded-xl text-center font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                fb.textContent = `💥 Direct Hit! +${points} pts`;
+                playSound('correct');
+                updateSpaceHUD();
+                nextSpaceStep();
+            } else {
+                handleSpaceWrong(correct, btn, false);
+            }
+        }
+
+        function handleSpaceWrong(correct, btn, isTimeout) {
+            spaceLocked = true;
+            combo = 0;
+            spaceLives--;
+            if (btn) {
+                btn.classList.remove('bg-slate-800/90');
+                btn.classList.add('bg-rose-500', 'border-rose-300', 'animate-shake-hard');
+            }
+            const fb = document.getElementById('space-feedback');
+            fb.classList.remove('hidden');
+            fb.className = 'mt-4 p-3 rounded-xl text-center font-bold text-sm sm:text-base bg-rose-500/20 text-rose-300 border border-rose-400/40';
+            fb.textContent = isTimeout ? `⏰ Time's up! Answer: ${correct}` : `❌ Missed! Right answer: ${correct}`;
+            playSound('wrong');
+            updateSpaceHUD();
+            nextSpaceStep();
+        }
+
+        function nextSpaceStep() {
+            setTimeout(() => {
+                spaceIdx++;
+                if (spaceLives <= 0 || spaceIdx >= SPACE_QUESTIONS.length) {
+                    showResults(spaceScore, spaceLives > 0);
+                } else {
+                    renderSpaceQuestion();
+                }
+            }, 1100);
+        }
+
+        // ============================================================
+        // GAME 2: WORD BOMB (FILL IN THE BLANKS)
+        // ============================================================
+        let bombIdx = 0;
+        let bombScore = 0;
+        let bombLives = 3;
+        let bombTime = 12;
+        let bombLocked = false;
+
+        function startWordBomb() {
+            activeGame = 'bomb';
+            bombIdx = 0;
+            bombScore = 0;
+            bombLives = 3;
+            hideAll();
+            document.getElementById('bomb-screen').classList.remove('hidden');
+            document.getElementById('home-btn').classList.remove('hidden');
+            updateBombHUD();
+            renderBombQuestion();
+        }
+
+        function updateBombHUD() {
+            document.getElementById('bomb-score').textContent = bombScore;
+            document.getElementById('bomb-lives').textContent = '❤️'.repeat(Math.max(0, bombLives)) + '🖤'.repeat(Math.max(0, 3 - bombLives));
+        }
+
+        function renderBombQuestion() {
+            clearInterval(timerInterval);
+            bombLocked = false;
+            bombTime = 12;
+            document.getElementById('bomb-timer').textContent = bombTime;
+            document.getElementById('bomb-fuse-bar').style.width = '100%';
+            document.getElementById('bomb-emoji').textContent = '💣';
+            document.getElementById('bomb-emoji').classList.add('bomb-active');
+            document.getElementById('bomb-feedback').classList.add('hidden');
+
+            const item = BOMB_QUESTIONS[bombIdx];
+            document.getElementById('bomb-num').textContent = bombIdx + 1;
+            document.getElementById('bomb-sentence').innerHTML = item.q.replace('_____', '<span id="bomb-blank" class="inline-block min-w-[90px] border-b-4 border-rose-400 text-rose-300 px-2 mx-1">?</span>');
+
+            const shuffled = [...item.options].sort(() => Math.random() - 0.5);
+            const optsDiv = document.getElementById('bomb-options');
+            optsDiv.innerHTML = shuffled.map(opt => `
+                <button onclick="defuseBomb('${opt.replace(/'/g, "\\'")}', '${item.answer.replace(/'/g, "\\'")}', this)"
+                    class="btn-pro py-4 px-5 rounded-2xl bg-slate-800/90 hover:bg-rose-600/80 border border-rose-400/40 text-lg sm:text-xl font-bold text-white shadow-lg cursor-pointer">
+                    ${opt}
+                </button>
+            `).join('');
+
+            timerInterval = setInterval(() => {
+                bombTime--;
+                document.getElementById('bomb-timer').textContent = bombTime;
+                document.getElementById('bomb-fuse-bar').style.width = `${(bombTime / 12) * 100}%`;
+                if (bombTime <= 4 && bombTime > 0) playSound('tick');
+                if (bombTime <= 0) {
+                    clearInterval(timerInterval);
+                    explodeBomb(item.answer, null, true);
+                }
+            }, 1000);
+        }
+
+        function defuseBomb(selected, correct, btn) {
+            if (bombLocked) return;
+            bombLocked = true;
+            clearInterval(timerInterval);
+
+            const blank = document.getElementById('bomb-blank');
+            if (blank) blank.textContent = selected;
+
+            if (selected === correct) {
+                const pts = 120 + (bombTime * 10);
+                bombScore += pts;
+                document.getElementById('bomb-emoji').textContent = '🛡️';
+                document.getElementById('bomb-emoji').classList.remove('bomb-active');
+                btn.classList.remove('bg-slate-800/90', 'border-rose-400/40');
+                btn.classList.add('bg-emerald-500', 'border-emerald-300', 'text-slate-950');
+                if (blank) {
+                    blank.classList.remove('border-rose-400', 'text-rose-300');
+                    blank.classList.add('border-emerald-400', 'text-emerald-300');
+                }
+                const fb = document.getElementById('bomb-feedback');
+                fb.classList.remove('hidden');
+                fb.className = 'mt-4 p-3.5 rounded-xl text-center font-bold text-sm sm:text-base bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+                fb.textContent = `✅ Defused! +${pts} pts`;
+                playSound('correct');
+                updateBombHUD();
+                nextBombStep();
+            } else {
+                explodeBomb(correct, btn, false);
+            }
+        }
+
+        function explodeBomb(correct, btn, isTimeout) {
+            bombLocked = true;
+            bombLives--;
+            document.getElementById('bomb-emoji').textContent = '💥';
+            document.getElementById('bomb-emoji').classList.remove('bomb-active');
+            document.getElementById('bomb-arena').classList.add('animate-shake-hard');
+            setTimeout(() => document.getElementById('bomb-arena').classList.remove('animate-shake-hard'), 450);
+
+            if (btn) {
+                btn.classList.remove('bg-slate-800/90');
+                btn.classList.add('bg-rose-600', 'border-rose-300');
+            }
+            const fb = document.getElementById('bomb-feedback');
+            fb.classList.remove('hidden');
+            fb.className = 'mt-4 p-3.5 rounded-xl text-center font-bold text-sm sm:text-base bg-rose-500/20 text-rose-300 border border-rose-400/40';
+            fb.textContent = isTimeout ? `💥 BOOM! Time's up! Word: ${correct}` : `💥 BOOM! Right word: ${correct}`;
+            playSound('wrong');
+            updateBombHUD();
+            nextBombStep();
+        }
+
+        function nextBombStep() {
+            setTimeout(() => {
+                bombIdx++;
+                if (bombLives <= 0 || bombIdx >= BOMB_QUESTIONS.length) {
+                    showResults(bombScore, bombLives > 0);
+                } else {
+                    renderBombQuestion();
+                }
+            }, 1200);
+        }
+
+        // ============================================================
+        // RESULTS SCREEN
+        // ============================================================
+        function showResults(score, won) {
+            clearInterval(timerInterval);
+            hideAll();
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('result-score').textContent = score;
+
+            const icon = document.getElementById('result-icon');
+            const title = document.getElementById('result-title');
+            const sub = document.getElementById('result-sub');
+
+            if (won) {
+                playSound('win');
+                icon.textContent = '🏆';
+                title.textContent = 'Victory! Super Pro!';
+                sub.textContent = 'أداء أسطوري! أنت بطل الصف الخامس بامتياز!';
+            } else {
+                playSound('wrong');
+                icon.textContent = '⚡';
+                title.textContent = 'Mission Failed!';
+                sub.textContent = 'محاولة رائعة! أعد التحدي لتحطم رقمك القياسي!';
+            }
+
+            document.getElementById('replay-btn').onclick = activeGame === 'space' ? startSpaceBattle : startWordBomb;
+        }
+    </script>
+</body>
+</html>
